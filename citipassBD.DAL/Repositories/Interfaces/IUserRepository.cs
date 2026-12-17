@@ -1,13 +1,12 @@
-﻿using citipassBD.DAL.Model;
-using System;
-using System.Collections.Generic;
-using System.Text;
+﻿using citipassBD.DAL.Entities;
 
-namespace citipassBD.DAL.Repositories
+namespace citipassBD.DAL.Repositories.Interfaces
 {
-    public interface IUserRepository
+    public interface IUserRepository : IRepository<User>
     {
-        // Define methods for user repository operations
-
+        Task<User?> GetByEmailAsync(string email, CancellationToken cancellationToken = default);
+        Task<User?> GetWithRolesAsync(long userId, CancellationToken cancellationToken = default);
+        Task<RefreshToken?> GetRefreshTokenByHashAsync(string tokenHash, CancellationToken cancellationToken = default);
+        Task AddRefreshTokenAsync(RefreshToken refreshToken, CancellationToken cancellationToken = default);
     }
 }

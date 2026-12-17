@@ -1,6 +1,6 @@
 ﻿using citipassBD.BLL.Services.Interfaces;
-using citipassBD.DAL.Model;
-using citipassBD.DAL.Repositories;
+using citipassBD.DAL.Entities;
+using citipassBD.DAL.Repositories.Interfaces;
 using System;
 using System.Collections.Generic;
 using System.Text;
