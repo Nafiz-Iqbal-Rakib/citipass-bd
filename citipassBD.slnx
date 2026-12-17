@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="citipassBD.BLL/citipassBD.BLL.csproj" />
+  <Project Path="citipassBD.csproj" />
+  <Project Path="citipassBD.DAL/citipassBD.DAL.csproj" />
+</Solution>
