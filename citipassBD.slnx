@@ -1,4 +1,7 @@
 <Solution>
+  <Folder Name="/Solution Items/">
+    <File Path="docs/CitiPass_Database_Schema_v1.md" />
+  </Folder>
   <Project Path="citipassBD.BLL/citipassBD.BLL.csproj" />
   <Project Path="citipassBD.csproj" />
   <Project Path="citipassBD.DAL/citipassBD.DAL.csproj" />
