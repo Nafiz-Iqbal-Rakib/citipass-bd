@@ -1,5 +1,4 @@
-﻿
-namespace citipassBD.DTOs.Users
+﻿namespace citipassBD.DTOs.Users
 {
     public class UserResponseDto
     {

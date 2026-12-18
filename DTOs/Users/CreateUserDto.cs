@@ -2,18 +2,21 @@
 
 namespace citipassBD.DTOs.Users
 {
-    public class CreateUserRequestDto
+    public class CreateUserDto
     {
         [Required]
-        [StringLength(200)]
+        [MaxLength(200)]
         public string FullName { get; set; } = string.Empty;
 
         [Required]
         [EmailAddress]
-        [StringLength(254)]
+        [MaxLength(254)]
         public string Email { get; set; } = string.Empty;
 
-        [StringLength(20)]
+        [MaxLength(20)]
         public string? PhoneNumber { get; set; }
+
+        [Required]
+        public string Password { get; set; } = string.Empty;
     }
 }
