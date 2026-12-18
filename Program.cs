@@ -1,23 +1,32 @@
 using citipassBD.BLL;
+using citipassBD.Middleware;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 
 builder.Services.AddControllers();
-// Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
+
 builder.Services.AddOpenApi();
-builder.Services.AddBusinessLogic(builder.Configuration.GetConnectionString("DefaultConnection")!);
+
+builder.Services.AddBusinessLogic(
+    builder.Configuration.GetConnectionString("DefaultConnection")!);
 
 var app = builder.Build();
+
+// Global Exception Handling Middleware
+app.UseMiddleware<GlobalExceptionHandlerMiddleware>();
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
+
     app.UseSwaggerUI(options =>
     {
-        options.SwaggerEndpoint("/openapi/v1.json", "citipassBD API v1");
+        options.SwaggerEndpoint(
+            "/openapi/v1.json",
+            "citipassBD API v1");
     });
 }
 
