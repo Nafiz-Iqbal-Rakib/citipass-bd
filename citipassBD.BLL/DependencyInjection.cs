@@ -16,6 +16,7 @@ namespace citipassBD.BLL
 
             // Register User Management Service
             services.AddScoped<IUserService, UserService>();
+            services.AddScoped<ICitizenService, CitizenService>();
 
             // Register Password Hasher
             services.AddScoped<IPasswordHasher<User>, PasswordHasher<User>>();
