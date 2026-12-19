@@ -26,14 +26,23 @@ namespace citipassBD.DAL.Repositories.Implementations
 
         public async Task<RefreshToken?> GetRefreshTokenByHashAsync(string tokenHash, CancellationToken cancellationToken = default)
         {
-            return await _context.RefreshTokens
-                .Include(rt => rt.User)
-                .FirstOrDefaultAsync(rt => rt.TokenHash == tokenHash, cancellationToken);
+            return await _context.RefreshTokens.Include(rt => rt.User).FirstOrDefaultAsync(rt => rt.TokenHash == tokenHash, cancellationToken);
         }
 
         public async Task AddRefreshTokenAsync(RefreshToken refreshToken, CancellationToken cancellationToken = default)
         {
             await _context.RefreshTokens.AddAsync(refreshToken, cancellationToken);
         }
+        // Check whether a role exists
+        public async Task<bool> RoleExistsAsync(long roleId,CancellationToken cancellationToken = default)
+        {
+            return await _context.Set<Role>().AnyAsync(r => r.Id == roleId, cancellationToken);
+        }
+
+        // Add a user-role relationship
+        public async Task AddUserRoleAsync(UserRole userRole,CancellationToken cancellationToken = default)
+        {
+            await _context.Set<UserRole>().AddAsync(userRole, cancellationToken);
+        }                                                                                                                                                                                                                                                                                                                                                                                                                              
     }
 }

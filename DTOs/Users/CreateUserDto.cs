@@ -1,6 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations;
 
-namespace citipassBD.DTOs.Users
+namespace citipassBD.BLL.DTOs.Users
 {
     public class CreateUserDto
     {
