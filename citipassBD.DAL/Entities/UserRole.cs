@@ -8,11 +8,9 @@ namespace citipassBD.DAL.Entities
     public class UserRole
     {
         public long UserId { get; set; }
-
         public long RoleId { get; set; }
 
         public DateTime AssignedAt { get; set; }
-
         public long? AssignedBy { get; set; }
 
         [ForeignKey(nameof(UserId))]
@@ -25,4 +23,3 @@ namespace citipassBD.DAL.Entities
         public User? AssignedByUser { get; set; }
     }
 }
-
