@@ -8,5 +8,8 @@ namespace citipassBD.DAL.Repositories.Interfaces
         Task<User?> GetWithRolesAsync(long userId, CancellationToken cancellationToken = default);
         Task<RefreshToken?> GetRefreshTokenByHashAsync(string tokenHash, CancellationToken cancellationToken = default);
         Task AddRefreshTokenAsync(RefreshToken refreshToken, CancellationToken cancellationToken = default);
+        Task<bool> RoleExistsAsync(long roleId,CancellationToken cancellationToken = default);
+
+        Task AddUserRoleAsync(UserRole userRole,CancellationToken cancellationToken = default);
     }
 }

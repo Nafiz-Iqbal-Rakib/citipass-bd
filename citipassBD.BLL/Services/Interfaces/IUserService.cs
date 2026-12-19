@@ -1,19 +1,29 @@
-﻿using citipassBD.DAL.Entities;
+﻿using citipassBD.BLL.DTOs.Users;
 using citipassBD.DAL.Enums;
-using System;
+using citipassBD.DTOs.Users;
 using System.Collections.Generic;
-using System.Text;
+using System.Threading.Tasks;
 
 namespace citipassBD.BLL.Services.Interfaces
 {
     public interface IUserService
     {
-        Task<User?> GetUserByIdAsync(long userId);
+        // Create user
+        Task<UserResponseDto> CreateUserAsync(CreateUserDto dto);
 
-        Task<IReadOnlyList<User>> GetAllUsersAsync();
+        // Get user by ID
+        Task<UserResponseDto?> GetUserByIdAsync(long userId);
 
-        Task<bool> UpdateUserStatusAsync(
-            long userId,
-            UserStatus status);
+        // Get all users
+        Task<IReadOnlyList<UserResponseDto>> GetAllUsersAsync();
+
+        // Update user information
+        Task<UserResponseDto> UpdateUserAsync(long userId,UpdateUserDto dto);
+
+        // Update user status
+        Task<bool> UpdateUserStatusAsync(long userId, UserStatus status);
+
+        // Assign role to user
+        Task<bool> AssignRolesAsync(long userId,AssignRolesDto dto);
     }
 }

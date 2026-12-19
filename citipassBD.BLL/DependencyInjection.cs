@@ -1,19 +1,27 @@
 ﻿using citipassBD.BLL.Services.Implementations;
 using citipassBD.BLL.Services.Interfaces;
 using citipassBD.DAL;
+using citipassBD.DAL.Entities;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.DependencyInjection;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace citipassBD.BLL
 {
     public static class DependencyInjection
     {
-        public static IServiceCollection AddBusinessLogic(this IServiceCollection services, string connectionString)
+        public static IServiceCollection AddBusinessLogic(
+            this IServiceCollection services,
+            string connectionString)
         {
-            services.AddDataAccess(connectionString);   // BLL wires up the DAL
+            // Register Data Access Layer
+            services.AddDataAccess(connectionString);
+
+            // Register User Management Service
             services.AddScoped<IUserService, UserService>();
+
+            // Register Password Hasher
+            services.AddScoped<IPasswordHasher<User>, PasswordHasher<User>>();
+
             return services;
         }
     }
