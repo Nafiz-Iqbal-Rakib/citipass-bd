@@ -1,9 +1,9 @@
 ﻿
-using Microsoft.AspNetCore.Mvc;
-using citipassBD.BLL.Services.Interfaces;
 using citipassBD.BLL.DTOs.Users;
-using citipassBD.DTOs.Users;
+using citipassBD.BLL.Services.Interfaces;
 using citipassBD.DAL.Enums;
+using citipassBD.DTOs.Users;
+using Microsoft.AspNetCore.Mvc;
 
 namespace citipassBD.Controllers
 {
@@ -18,7 +18,7 @@ namespace citipassBD.Controllers
             _userService = userService;
         }
 
-        // 1. Create User
+        // POST: api/User
         [HttpPost]
         public async Task<IActionResult> CreateUser(
             [FromBody] CreateUserDto dto)
@@ -28,90 +28,115 @@ namespace citipassBD.Controllers
             return CreatedAtAction(
                 nameof(GetUserById),
                 new { id = result.Id },
-                result);
+                result
+            );
         }
 
-        // 2. Get User By ID
+        // GET: api/User
+        [HttpGet]
+        public async Task<IActionResult> GetAllUsers()
+        {
+            var users = await _userService.GetAllUsersAsync();
+
+            return Ok(users);
+        }
+
+        // GET: api/User/{id}
         [HttpGet("{id:long}")]
         public async Task<IActionResult> GetUserById(long id)
         {
-            var result = await _userService.GetUserByIdAsync(id);
+            var user = await _userService.GetUserByIdAsync(id);
 
-            if (result == null)
+            if (user == null)
             {
                 return NotFound(new
                 {
+                    success = false,
                     message = "User not found."
                 });
             }
 
-            return Ok(result);
+            return Ok(user);
         }
 
-        // 3. Get All Users
-        [HttpGet]
-        public async Task<IActionResult> GetAllUsers()
-        {
-            var result = await _userService.GetAllUsersAsync();
-
-            return Ok(result);
-        }
-
-        // 4. Update User
+        // PUT: api/User/{id}
         [HttpPut("{id:long}")]
         public async Task<IActionResult> UpdateUser(
             long id,
             [FromBody] UpdateUserDto dto)
         {
-            var result = await _userService.UpdateUserAsync(id, dto);
+            var updatedUser = await _userService.UpdateUserAsync(
+                id,
+                dto
+            );
 
-            return Ok(result);
+            return Ok(updatedUser);
         }
 
-        // 5. Update User Status
+        // PATCH: api/User/{id}/status
         [HttpPatch("{id:long}/status")]
         public async Task<IActionResult> UpdateUserStatus(
             long id,
             [FromBody] UpdateUserStatusDto dto)
         {
             if (!Enum.TryParse<UserStatus>(
-                dto.Status, true, out var status) ||
+                dto.Status,
+                true,
+                out var status) ||
                 !Enum.IsDefined(typeof(UserStatus), status))
             {
                 return BadRequest(new
                 {
+                    success = false,
                     message = "Invalid user status."
                 });
             }
 
-            var result = await _userService.UpdateUserStatusAsync(
-                id, status);
+            var updated = await _userService.UpdateUserStatusAsync(
+                id,
+                status
+            );
 
-            if (!result)
+            if (!updated)
             {
                 return NotFound(new
                 {
-                    message = "User not found."
+                    success = false,
+                    message = "User not found or status was not updated."
                 });
             }
 
-            return NoContent();
+            return Ok(new
+            {
+                success = true,
+                message = "User status updated successfully."
+            });
         }
 
-        // 6. Assign Roles
+        // POST: api/User/{id}/roles
         [HttpPost("{id:long}/roles")]
         public async Task<IActionResult> AssignRoles(
             long id,
             [FromBody] AssignRolesDto dto)
         {
-            var result = await _userService.AssignRolesAsync(id, dto);
+            var assigned = await _userService.AssignRolesAsync(
+                id,
+                dto
+            );
+
+            if (!assigned)
+            {
+                return BadRequest(new
+                {
+                    success = false,
+                    message = "Roles could not be assigned."
+                });
+            }
 
             return Ok(new
             {
-                success = result,
-                message = result
-                    ? "Roles assigned successfully."
-                    : "User already has the requested roles."
+                success = true,
+                message = "Roles assigned successfully."
             });
         }
     }

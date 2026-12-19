@@ -1,4 +1,5 @@
-﻿
+﻿using System.Net;
+using System.Text.Json;
 using citipassBD.DTOs.Common;
 
 namespace citipassBD.Middleware
@@ -7,16 +8,13 @@ namespace citipassBD.Middleware
     {
         private readonly RequestDelegate _next;
         private readonly ILogger<GlobalExceptionHandlerMiddleware> _logger;
-        private readonly IWebHostEnvironment _environment;
 
         public GlobalExceptionHandlerMiddleware(
             RequestDelegate next,
-            ILogger<GlobalExceptionHandlerMiddleware> logger,
-            IWebHostEnvironment environment)
+            ILogger<GlobalExceptionHandlerMiddleware> logger)
         {
             _next = next;
             _logger = logger;
-            _environment = environment;
         }
 
         public async Task InvokeAsync(HttpContext context)
@@ -25,57 +23,53 @@ namespace citipassBD.Middleware
             {
                 await _next(context);
             }
-            catch (KeyNotFoundException ex)
+            catch (Exception exception)
             {
-                _logger.LogWarning(ex, "Requested resource was not found.");
+                _logger.LogError(
+                    exception,
+                    "An unexpected error occurred.");
 
-                if (context.Response.HasStarted)
-                    throw;
-
-                context.Response.Clear();
-                context.Response.StatusCode = StatusCodes.Status404NotFound;
-                context.Response.ContentType = "application/json";
-
-                var response = new ApiErrorResponseDto
-                {
-                    StatusCode = StatusCodes.Status404NotFound,
-                    Message = "Requested resource was not found.",
-                    Details = _environment.IsDevelopment()
-                        ? ex.Message
-                        : null,
-                    Timestamp = DateTime.UtcNow
-                };
-
-                await context.Response.WriteAsJsonAsync(
-                    response,
-                    cancellationToken: context.RequestAborted);
+                await HandleExceptionAsync(context, exception);
             }
-            catch (Exception ex)
+        }
+
+        private static async Task HandleExceptionAsync(
+            HttpContext context,
+            Exception exception)
+        {
+            var statusCode = exception switch
             {
-                _logger.LogError(ex, "An unexpected error occurred.");
+                UnauthorizedAccessException =>
+                    (int)HttpStatusCode.Unauthorized,
 
-                if (context.Response.HasStarted)
-                    throw;
+                ArgumentException =>
+                    (int)HttpStatusCode.BadRequest,
 
-                context.Response.Clear();
-                context.Response.StatusCode =
-                    StatusCodes.Status500InternalServerError;
-                context.Response.ContentType = "application/json";
+                KeyNotFoundException =>
+                    (int)HttpStatusCode.NotFound,
 
-                var response = new ApiErrorResponseDto
-                {
-                    StatusCode = StatusCodes.Status500InternalServerError,
-                    Message = "An unexpected server error occurred.",
-                    Details = _environment.IsDevelopment()
-                        ? ex.Message
+                _ => (int)HttpStatusCode.InternalServerError
+            };
+
+            var response = new ApiErrorResponseDto
+            {
+                StatusCode = statusCode,
+                Message = statusCode == 500
+                    ? "An internal server error occurred."
+                    : exception.Message,
+                Details = context.RequestServices
+                    .GetRequiredService<IWebHostEnvironment>()
+                    .IsDevelopment()
+                        ? exception.StackTrace
                         : null,
-                    Timestamp = DateTime.UtcNow
-                };
+                Timestamp = DateTime.UtcNow
+            };
 
-                await context.Response.WriteAsJsonAsync(
-                    response,
-                    cancellationToken: context.RequestAborted);
-            }
+            context.Response.ContentType = "application/json";
+            context.Response.StatusCode = statusCode;
+
+            await context.Response.WriteAsync(
+                JsonSerializer.Serialize(response));
         }
     }
 }
