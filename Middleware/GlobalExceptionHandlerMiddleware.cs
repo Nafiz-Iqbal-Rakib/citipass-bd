@@ -1,4 +1,5 @@
-﻿using citipassBD.DTOs.Common;
+﻿
+using citipassBD.DTOs.Common;
 
 namespace citipassBD.Middleware
 {
@@ -24,17 +25,41 @@ namespace citipassBD.Middleware
             {
                 await _next(context);
             }
+            catch (KeyNotFoundException ex)
+            {
+                _logger.LogWarning(ex, "Requested resource was not found.");
+
+                if (context.Response.HasStarted)
+                    throw;
+
+                context.Response.Clear();
+                context.Response.StatusCode = StatusCodes.Status404NotFound;
+                context.Response.ContentType = "application/json";
+
+                var response = new ApiErrorResponseDto
+                {
+                    StatusCode = StatusCodes.Status404NotFound,
+                    Message = "Requested resource was not found.",
+                    Details = _environment.IsDevelopment()
+                        ? ex.Message
+                        : null,
+                    Timestamp = DateTime.UtcNow
+                };
+
+                await context.Response.WriteAsJsonAsync(
+                    response,
+                    cancellationToken: context.RequestAborted);
+            }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "An unexpected error occurred.");
 
                 if (context.Response.HasStarted)
-                {
                     throw;
-                }
 
                 context.Response.Clear();
-                context.Response.StatusCode = StatusCodes.Status500InternalServerError;
+                context.Response.StatusCode =
+                    StatusCodes.Status500InternalServerError;
                 context.Response.ContentType = "application/json";
 
                 var response = new ApiErrorResponseDto
