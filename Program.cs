@@ -3,21 +3,25 @@ using citipassBD.Middleware;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
-
 builder.Services.AddControllers();
 
 builder.Services.AddOpenApi();
 
-builder.Services.AddBusinessLogic(
-    builder.Configuration.GetConnectionString("DefaultConnection")!);
+var connectionString =
+    builder.Configuration.GetConnectionString("DefaultConnection");
+
+if (string.IsNullOrWhiteSpace(connectionString))
+{
+    throw new InvalidOperationException(
+        "DefaultConnection is missing from configuration.");
+}
+
+builder.Services.AddBusinessLogic(connectionString);
 
 var app = builder.Build();
 
-// Global Exception Handling Middleware
 app.UseMiddleware<GlobalExceptionHandlerMiddleware>();
 
-// Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
